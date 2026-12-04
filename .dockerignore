@@ -1,0 +1,7 @@
+target/
+build/
+out/
+data/
+.git/
+.idea/
+.vscode/

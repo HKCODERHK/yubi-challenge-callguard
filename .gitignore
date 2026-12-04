@@ -1,0 +1,10 @@
+target/
+build/
+out/
+data/
+*.class
+.idea/
+.vscode/
+*.iml
+.DS_Store
+_to_delete/
