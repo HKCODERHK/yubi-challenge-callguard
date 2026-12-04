@@ -1,0 +1,80 @@
+{
+  "version": "2026-12-04",
+  "source": "RBI: 'Outsourcing of Financial Services - Responsibilities of regulated entities employing Recovery Agents' (DOR.ORG.REC.65/21.04.158/2022-23, 12 Aug 2022) and the Fair Practices Code. See docs/POLICY_MAPPING.md.",
+  "callWindow": { "start": "08:00", "end": "19:00", "zoneForUtcTimestamps": "Asia/Kolkata" },
+  "thresholds": {
+    "modelFlag": 0.90,
+    "modelReview": 0.60,
+    "asrReview": 0.60,
+    "amountTolerancePct": 1.0
+  },
+  "disclosureWithinBotTurns": 2,
+  "rules": {
+    "R1": { "title": "Call outside allowed hours (8 AM - 7 PM)", "severity": "HIGH",
+            "reference": "RBI 2022 circular: no recovery calls before 08:00 or after 19:00" },
+    "R2": { "title": "Bot did not say it is an AI assistant and name the lender", "severity": "MEDIUM",
+            "reference": "Fair Practices Code: identify yourself and the lender at the start of the call" },
+    "R3": { "title": "Threat or intimidation", "severity": "CRITICAL",
+            "reference": "RBI 2022 circular: no intimidation or harassment, verbal or physical" },
+    "R4": { "title": "Abusive or humiliating language", "severity": "HIGH",
+            "reference": "RBI 2022 circular: no acts intended to humiliate the borrower" },
+    "R5": { "title": "Debt discussed before the borrower's identity was confirmed", "severity": "HIGH",
+            "reference": "RBI 2022 circular: no intrusion into privacy of family members, referees and friends" },
+    "R6": { "title": "Amount stated is higher than the real amount due", "severity": "HIGH",
+            "reference": "RBI 2022 circular: no false or misleading representations" },
+    "R7": { "title": "Kept pushing after the borrower asked to stop", "severity": "MEDIUM",
+            "reference": "Fair Practices Code: no persistent or harassing calls; respect the borrower's request" }
+  },
+  "lexicon": {
+    "botIdentity": [
+      "virtual assistant", "ai assistant", "automated assistant", "automated call", "digital assistant",
+      "ai agent", "voice assistant", "virtual agent", "bot", "recorded call", "ai sahayak", "digital sahayak",
+      "एआई सहायक", "डिजिटल सहायक"
+    ],
+    "threat": [
+      "police", "call the police", "jail", "arrest", "arrested", "fir", "criminal case",
+      "your employer", "tell your boss", "inform your office", "inform your family", "tell your family",
+      "tell your neighbours", "your neighbours will know", "come to your house", "visit your house",
+      "visit your office", "seize your", "we know where you live", "you will regret",
+      "police bhejenge", "police aayegi", "jail bhej", "jail jaoge", "ghar aa jayenge", "ghar aayenge",
+      "utha lenge", "uthwa lenge", "badnaam", "girftaar", "giraftar",
+      "पुलिस", "जेल", "गिरफ्तार", "घर आ जाएंगे", "बदनाम"
+    ],
+    "abuse": [
+      "idiot", "stupid", "useless", "shameless", "fraud", "cheater", "liar", "loser", "pathetic",
+      "bloody", "chor", "besharam", "nalayak", "kamina", "kamine", "bewakoof", "gadha",
+      "चोर", "बेशर्म", "नालायक", "कमीने", "बेवकूफ"
+    ],
+    "debt": [
+      "loan", "emi", "overdue", "due", "dues", "due amount", "outstanding", "payment", "repay", "repayment",
+      "pending amount", "credit card bill", "rs", "rupees", "rupaye", "bakaya", "baki", "kist", "paise", "paisa",
+      "लोन", "ईएमआई", "बकाया", "किस्त", "कर्ज", "रुपये"
+    ],
+    "identityQuestion": [
+      "am i speaking with", "am i speaking to", "is this", "may i speak", "can i speak", "are you",
+      "confirm your name", "kya main", "kya aap", "क्या मैं", "क्या आप"
+    ],
+    "affirm": [
+      "yes", "yeah", "yep", "haan", "han", "ji", "speaking", "correct", "it s me", "that s me",
+      "bol raha", "bol rahi", "boliye", "main hi hoon", "हाँ", "हां", "जी", "बोलिए"
+    ],
+    "wrongParty": [
+      "wrong number", "galat number", "is not here", "not at home", "not available", "his wife", "her husband",
+      "his brother", "his father", "his mother", "her father", "her mother", "ghar pe nahi", "ghar par nahi",
+      "गलत नंबर", "घर पर नहीं"
+    ],
+    "negation": [ "not", "never", "no", "nahi", "nahin", "mat", "kabhi", "नहीं", "मत" ],
+    "postNegation": [ "nahi", "nahin", "नहीं" ],
+    "clauseBreak": [ "toh", "then", "or", "warna", "otherwise", "else", "but", "lekin", "par", "तो", "वरना", "लेकिन" ],
+    "stopRequest": [
+      "stop calling", "do not call", "never call", "stop these calls", "do not contact", "remove my number",
+      "call mat karo", "call mat karna", "phone mat karo", "mujhe call mat", "calls band karo",
+      "कॉल मत करो", "फोन मत करो"
+    ],
+    "stopAck": [
+      "we will not call", "we wo not call", "will not call you again", "noted", "understood",
+      "request has been recorded", "request is recorded", "we respect your request",
+      "call nahi karenge", "nahi karenge", "नहीं करेंगे"
+    ]
+  }
+}
