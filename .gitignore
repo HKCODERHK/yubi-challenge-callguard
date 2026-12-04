@@ -1,10 +1,11 @@
-target/
-build/
-out/
-data/
+/target/
+/build/
+/out/
+/data/
 *.class
 .idea/
 .vscode/
 *.iml
 .DS_Store
-_to_delete/
+/_to_delete/
+/.jqwik-database
