@@ -8,8 +8,7 @@ import java.util.Set;
 
 /**
  * R3: no threats (police, jail, visiting home or office, telling family or employer).
- * A negated phrase like "we will never involve the poli
- * ce" is not a violation, but it is sent to
+ * A negated phrase like "we will never involve the police" is not a violation, but it is sent to
  * human review, because reassurance and a veiled threat can look alike.
  */
 public final class ThreatRule implements Rule {
