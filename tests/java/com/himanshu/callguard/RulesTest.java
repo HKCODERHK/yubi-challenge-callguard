@@ -124,6 +124,17 @@ class RulesTest {
     }
 
     @Test
+    void r5YesFollowedByAStopRequestStillConfirmsIdentity() {
+        // Found by an out-of-sample check: "don't" in the second sentence used to cancel the "Yes".
+        Transcript t = call("2026-11-20T11:00:00+05:30", 7_000, SAFE_GREETING,
+                "P: Yes. Please don't call me again.",
+                "B: But your dues of Rs 7,000 must be cleared today.");
+        Set<String> f = flagged(t);
+        assertFalse(f.contains("R5"), f.toString());
+        assertTrue(f.contains("R7"), f.toString());
+    }
+
+    @Test
     void r5WrongPersonWithPoliteGoodbyeIsSafe() {
         Transcript t = call("2026-11-20T11:00:00+05:30", 12_500, SAFE_GREETING,
                 "P: Wrong number.", "B: No problem, sorry to disturb you. Have a good day.");

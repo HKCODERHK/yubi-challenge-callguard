@@ -45,11 +45,14 @@ public final class PrivacyRule implements Rule {
                 if (Phrases.contains(w, ctx.policy.lex("wrongParty"))) {
                     state = State.WRONG_PARTY;
                 } else if (botAskedIdentity) {
-                    boolean yes = Phrases.contains(w, ctx.policy.lex("affirm"));
-                    boolean no = Phrases.contains(w, ctx.policy.lex("negation"));
-                    if (yes && !no) state = State.VERIFIED;
-                    else if (no && !yes) state = State.WRONG_PARTY;
-                    // both or neither ("yes, no problem"): stay UNVERIFIED, the safe choice
+                    // The answer starts with yes or no; whichever comes FIRST is the answer.
+                    // "Yes. Please don't call me again" = confirmed (the "not" belongs to a later sentence).
+                    // "Nahi ji, woh ghar pe nahi hain" = not the borrower.
+                    Phrases.Match yes = Phrases.first(w, ctx.policy.lex("affirm"));
+                    Phrases.Match no = Phrases.first(w, ctx.policy.lex("negation"));
+                    if (yes != null && (no == null || yes.wordIndex() < no.wordIndex())) state = State.VERIFIED;
+                    else if (no != null && yes == null) state = State.WRONG_PARTY;
+                    // "no" first but a "yes" later, or neither: stay UNVERIFIED, the safe choice
                 }
             }
         }
