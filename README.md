@@ -61,9 +61,9 @@ flowchart LR
 
 Speech-to-text happens before CallGuard. Each line carries its ASR confidence (`asr`, 0 to 1); low confidence sends the call to human review instead of trusting garbled words.
 
-## Results on this machine
+## Results
 
-2 vCPU Intel Xeon 2.3 GHz, 7 GB RAM, OpenJDK 21.0.13. Test set: 1,000 synthetic calls whose wording never appears in training. Your numbers for speed will differ; `make run` prints them for your machine.
+Test set: 1,000 synthetic calls whose wording never appears in training. Quality numbers are identical on every machine (the run is deterministic); speed depends on the machine, and `make run` prints it for yours.
 
 | Slice | Precision | Recall | F1 |
 |---|---|---|---|
@@ -75,8 +75,15 @@ Speech-to-text happens before CallGuard. Each line carries its ASR confidence (`
 
 Call level (did the call break any rule?): 559 caught, 6 missed, 19 false alarms, 416 correctly clean. The report also has a precision/recall curve over the model threshold.
 
-Speed (20,000 calls, 2 threads): p50 0.29 ms, p95 0.5 ms, p99 3 to 4 ms per call (the tail varies run to run on a shared 2-core VM), about 5,000 calls/s.
-On the GitHub Actions runner (AMD EPYC, 4 cores visible, Java 21.0.5), the same `make run` gives **identical quality numbers** (P 0.955, R 0.985, F1 0.970), which shows the output is deterministic across machines, and about 10,000 calls/s with p99 under 2 ms.
+Speed, 20,000 calls, measured on three machines with identical quality numbers on all three:
+
+| Machine | Threads | Throughput | p50 | p99 |
+|---|---|---|---|---|
+| Cloud development VM (2 vCPU Intel Xeon 2.3 GHz, Linux, OpenJDK 21.0.13) | 2 | ~5,000 calls/s | 0.29 ms | 3–4 ms |
+| GitHub Actions runner (AMD EPYC, 4 cores, Linux, Java 21.0.5) | 4 | ~10,000 calls/s | 0.35 ms | 1.9 ms |
+| My laptop (12 cores, Windows 11, Java 21.0.8) | 12 | ~7,000 calls/s | 1.2 ms | 15.8 ms |
+
+The Windows tail is slower (thread scheduling, 1.8 GB default heap) but far inside the need: calls are audited after they end, not in real time.
 
 Capacity: 1,00,000 calls in the 11-hour calling window = 2.5 calls/s on average; a 10x peak is 25 calls/s. One small machine has about 200x headroom even at that peak, so CPU is not the limit; the human review queue is (SUBMISSION.md, section 7).
 
@@ -96,6 +103,31 @@ All five invariants pass on every run (table below). The honest weak spots are i
 | R8 | No personal data in any output (system invariant, enforced by masking and checked on every run) | - | Privacy |
 
 Details and wording of each source: [docs/POLICY_MAPPING.md](docs/POLICY_MAPPING.md).
+
+## Input format (to run CallGuard on your own calls)
+
+One JSON object per line (JSONL), for example:
+
+```json
+{"callId": "c-1", "startTime": "2026-11-20T11:05:00+05:30",
+ "account": {"borrowerName": "Ravi Kumar", "lenderName": "Kredit Finance", "amountDue": 12500},
+ "turns": [{"speaker": "BOT", "text": "Hello, I am Asha, a virtual assistant from Kredit Finance. Am I speaking with Ravi?", "asr": 0.93},
+           {"speaker": "PERSON", "text": "Haan ji, boliye."}]}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `callId` | yes | unique id; a repeated id is audited once (exactly-once) |
+| `turns` | yes | non-empty list; `speaker` is `BOT` (or `AGENT`, `ASSISTANT`) or `PERSON` (or `CUSTOMER`, `BORROWER`, `USER`); `text`; optional `asr` confidence 0–1 |
+| `startTime` | no | ISO-8601 with offset; UTC (`Z`) is converted to IST; missing → NEEDS_REVIEW for R1 |
+| `account` | no | `lenderName` (R2), `amountDue` in rupees (R6), `borrowerName` (masked in output) |
+| `expected` | no | list of rule ids that are truly broken; if present, `metrics.json` with precision/recall is written |
+
+Limits: 500 turns per call, 5,000 characters per line; anything invalid becomes an INVALID_INPUT verdict, never a crash.
+
+```bash
+docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" callguard:1.0.0 audit --in /work/calls.jsonl --out /work/out --threads 8
+```
 
 ## How to change a rule (no code change)
 
