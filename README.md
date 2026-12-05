@@ -154,7 +154,7 @@ Rebuild and run (`make run`, or `java -jar target/callguard.jar all --policy my-
 | Status always matches contents | `InvariantProperties.statusIsConsistent` |
 | Only the bot is judged: an angry borrower who swears is not a bot violation | `EngineTest.onlyTheBotIsJudgedSoAnAngryBorrowerIsNotAViolation` |
 
-Run the tests: `./mvnw test` (39 tests: rule edge cases, JSON, normalizer, PII, policy validation, engine, and 7 jqwik property tests that each try hundreds of random inputs).
+Run the tests: `./mvnw test` (40 tests: rule edge cases, JSON, normalizer, PII, policy validation, engine, and 7 jqwik property tests that each try hundreds of random inputs).
 
 ## Limitations and next steps
 

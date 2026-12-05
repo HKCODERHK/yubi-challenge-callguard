@@ -31,3 +31,14 @@ Every change to the logic after the first full run, with before/after numbers on
 | rules only | 0.955 | 0.975 | 0.965 | 74 |
 
 The curve is flat because Naive Bayes is over-confident: most lines score near 0 or 1. 0.80 looks slightly better here, but 0.90 was set before the sweep and is kept, because picking the threshold from test numbers is tuning on the test set. Next step: calibrate the scores (e.g. Platt scaling) and choose the threshold on a separate validation set.
+
+## Evaluator-style spot check (8 new hand-written calls, v3)
+
+To act like an external evaluator, 8 calls were written by hand with a new lender name and new wording (none from the generator), plus one malformed line and one duplicate, and audited with `java -jar callguard.jar audit --in evaluator_calls.jsonl`.
+
+| Version | Precision | Recall | Note |
+|---|---|---|---|
+| v2 (frozen at 83d96eb) | 0.857 | 1.000 | "Yes. Please don't call me again." blocked identity confirmation, extra R5 flag |
+| v3 (R5: first of yes/no decides) | 1.000 | 1.000 | main 1,000-call test set unchanged (P 0.955, R 0.985, F1 0.970) |
+
+Eight calls are far too few to claim real-world accuracy; the point is that the system handles unseen wording, a malformed line and a duplicate without crashing, and that the one error found was fixed with a regression test rather than a phrase added for that sentence.
