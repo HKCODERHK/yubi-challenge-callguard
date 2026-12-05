@@ -15,8 +15,16 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Unit, rule and property tests
-        # one retry: Maven Central can answer "429 Too Many Requests" to shared CI runners
-        run: ./mvnw -B verify || (sleep 30 && ./mvnw -B verify)
+        # Uses the Maven preinstalled on the runner: downloading Maven itself through ./mvnw was
+        # refused by Maven Central under load (rate limits on shared CI machines). Library and plugin
+        # versions stay pinned in pom.xml; the Docker job builds with the pinned maven:3.9.9 image.
+        run: |
+          for attempt in 1 2 3; do
+            mvn -B -Daether.connector.http.retryHandler.count=5 verify && exit 0
+            echo "Maven attempt $attempt failed; retrying in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Full pipeline (generate, audit, invariants, report)
         run: java -jar target/callguard.jar all
       - uses: actions/upload-artifact@v4
