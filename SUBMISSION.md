@@ -3,7 +3,7 @@
 **Candidate Name:** Himanshu Khalatkar
 **Institution & Roll Identifier:** VIT-AP University | 23BCE8032
 **GitHub Repository Link:** https://github.com/HKCODERHK/yubi-challenge-callguard
-**Target Commit Hash:** `FILL_AFTER_FREEZE` (also tagged `v1.0-submission`)
+**Target Commit Hash:** `92537fa` (code frozen; tagged `v1.0-submission`)
 
 ## 1. Problem Definition
 
