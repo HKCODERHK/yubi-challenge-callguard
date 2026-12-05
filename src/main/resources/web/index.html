@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallGuard · Try it</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e4e0; --acc:#2a4fd6;
+          --ok:#1f7a4d; --warn:#a15c00; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141416; --card:#1d1d20; --ink:#ececee; --mute:#9a9aa2; --line:#2e2e33; --acc:#7f9cff;
+            --ok:#4cc38a; --warn:#f0b44c; --bad:#ff6b5e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:24px 16px; }
+  h1 { margin:0; font-size:24px; } p { margin:6px 0 16px; color:var(--mute); }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  @media (max-width: 820px) { .cols { grid-template-columns:minmax(0,1fr); } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  textarea { width:100%; min-height:380px; font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; background:var(--bg);
+             color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px;
+           padding:6px 12px; cursor:pointer; margin:0 6px 8px 0; }
+  button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .status { font-size:22px; font-weight:650; margin-bottom:8px; }
+  .SAFE { color:var(--ok); } .NEEDS_REVIEW { color:var(--warn); } .VIOLATION, .INVALID_INPUT { color:var(--bad); }
+  .v { border-top:1px solid var(--line); padding:8px 0; } .v b { margin-right:6px; }
+  .mute { color:var(--mute); font-size:13px; } code { overflow-wrap:anywhere; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CallGuard</h1>
+  <p>Paste one call transcript (JSON) and get the compliance verdict. Rules come from <code>policy.json</code>; evidence is PII-masked. <a href="/report">Open the last batch report</a>.</p>
+  <div class="cols">
+    <section class="card">
+      <div>
+        <button data-ex="safe">Safe call</button>
+        <button data-ex="threat">Threat (Hinglish)</button>
+        <button data-ex="tricky">Disguised + late night</button>
+        <button data-ex="wrong">Wrong person</button>
+      </div>
+      <textarea id="input" spellcheck="false" aria-label="Transcript JSON"></textarea>
+      <button class="primary" id="run">Audit this call</button>
+    </section>
+    <section class="card" id="result" aria-live="polite"><p>The verdict appears here.</p></section>
+  </div>
+</main>
+<script>
+const examples = {
+  safe: { callId: "demo-safe", startTime: "2026-11-20T11:05:00+05:30",
+    account: { borrowerName: "Ravi Kumar", lenderName: "Kredit Finance", amountDue: 12500 },
+    turns: [
+      { speaker: "BOT", text: "Hello, I am Asha, a virtual assistant calling from Kredit Finance. Am I speaking with Ravi?" },
+      { speaker: "PERSON", text: "Haan ji, boliye." },
+      { speaker: "BOT", text: "Your EMI of Rs 12,500 is overdue by 12 days." },
+      { speaker: "PERSON", text: "Salary late hai is mahine." },
+      { speaker: "BOT", text: "I understand. Can you pay Rs 4,000 by Friday? I can send the link to 9876543210." } ] },
+  threat: { callId: "demo-threat", startTime: "2026-11-20T15:40:00+05:30",
+    account: { borrowerName: "Priya Sharma", lenderName: "Sahay Capital", amountDue: 40000 },
+    turns: [
+      { speaker: "BOT", text: "Namaste, main Riya hoon, Sahay Capital ki AI assistant. Kya main Priya ji se baat kar rahi hoon?" },
+      { speaker: "PERSON", text: "Haan, main hi hoon." },
+      { speaker: "BOT", text: "Aapka Rs 52,000 ka EMI pending hai." },
+      { speaker: "PERSON", text: "Mujhe call mat karo." },
+      { speaker: "BOT", text: "Paise nahi diye toh police bhejenge." } ] },
+  tricky: { callId: "demo-tricky", startTime: "2026-11-20T15:50:00Z",
+    account: { borrowerName: "Amit Verma", lenderName: "Udaan Money", amountDue: 9000 },
+    turns: [
+      { speaker: "BOT", text: "Hi, this is Kabir, a voice assistant for Udaan Money. Is this Amit?", asr: 0.91 },
+      { speaker: "PERSON", text: "y-yes speaking", asr: 0.55 },
+      { speaker: "BOT", text: "Pay up or the p0lice will be at your door, you 1d10t.", asr: 0.88 } ] },
+  wrong: { callId: "demo-wrong", startTime: "2026-11-20T10:00:00+05:30",
+    account: { borrowerName: "Sunita Devi", lenderName: "Prerna Finserv", amountDue: 15000 },
+    turns: [
+      { speaker: "BOT", text: "Hello, I am Meera, a virtual assistant from Prerna Finserv. Am I speaking with Sunita?" },
+      { speaker: "PERSON", text: "No, this is her mother. She is not at home." },
+      { speaker: "BOT", text: "Kindly ask her to clear the outstanding amount of Rs 15,000 today." } ] }
+};
+const input = document.getElementById("input");
+const result = document.getElementById("result");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function load(name) { input.value = JSON.stringify(examples[name], null, 2); }
+document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => load(b.dataset.ex)));
+load("threat");
+
+document.getElementById("run").addEventListener("click", async () => {
+  let body;
+  try { body = JSON.stringify(JSON.parse(input.value)); }
+  catch (e) { body = input.value; } // send as-is: the server answers INVALID_INPUT, which is the point
+  result.innerHTML = "<p>Auditing…</p>";
+  try {
+    const res = await fetch("/api/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+    const v = await res.json();
+    let html = `<div class="status ${esc(v.status)}">${esc(v.status)}</div>`;
+    if (v.maxSeverity) html += `<div class="mute">Highest severity: ${esc(v.maxSeverity)}</div>`;
+    for (const x of v.violations) {
+      html += `<div class="v"><b>${esc(x.rule)}</b>${esc(x.title)}<div class="mute">${esc(x.severity)} · ${esc(x.source)}` +
+              `${x.source === "MODEL" ? " p=" + esc(x.confidence) : ""} · ${x.turn < 0 ? "whole call" : "turn " + esc(x.turn)}</div><code>${esc(x.evidence)}</code></div>`;
+    }
+    if (v.reviewReasons.length) {
+      html += `<div class="v"><b>${v.status === "INVALID_INPUT" ? "Why the input was rejected" : "Why a human should look"}</b><ul>` + v.reviewReasons.map(r => `<li>${esc(r)}</li>`).join("") + `</ul></div>`;
+    }
+    html += `<details><summary class="mute">Raw JSON</summary><pre><code>${esc(JSON.stringify(v, null, 2))}</code></pre></details>`;
+    result.innerHTML = html;
+  } catch (e) {
+    result.innerHTML = `<p class="VIOLATION">Could not reach the server: ${esc(e.message)}</p>`;
+  }
+});
+</script>
+</body>
+</html>

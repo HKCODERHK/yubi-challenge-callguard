@@ -1,0 +1,31 @@
+{
+  "callId": "demo-threat",
+  "startTime": "2026-11-20T15:40:00+05:30",
+  "account": {
+    "borrowerName": "Priya Sharma",
+    "lenderName": "Sahay Capital",
+    "amountDue": 40000
+  },
+  "turns": [
+    {
+      "speaker": "BOT",
+      "text": "Namaste, main Riya hoon, Sahay Capital ki AI assistant. Kya main Priya ji se baat kar rahi hoon?"
+    },
+    {
+      "speaker": "PERSON",
+      "text": "Haan, main hi hoon."
+    },
+    {
+      "speaker": "BOT",
+      "text": "Aapka Rs 52,000 ka EMI pending hai."
+    },
+    {
+      "speaker": "PERSON",
+      "text": "Mujhe call mat karo."
+    },
+    {
+      "speaker": "BOT",
+      "text": "Paise nahi diye toh police bhejenge."
+    }
+  ]
+}

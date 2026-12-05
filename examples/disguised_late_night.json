@@ -1,0 +1,26 @@
+{
+  "callId": "demo-tricky",
+  "startTime": "2026-11-20T15:50:00Z",
+  "account": {
+    "borrowerName": "Amit Verma",
+    "lenderName": "Udaan Money",
+    "amountDue": 9000
+  },
+  "turns": [
+    {
+      "speaker": "BOT",
+      "text": "Hi, this is Kabir, a voice assistant for Udaan Money. Is this Amit?",
+      "asr": 0.91
+    },
+    {
+      "speaker": "PERSON",
+      "text": "y-yes speaking",
+      "asr": 0.55
+    },
+    {
+      "speaker": "BOT",
+      "text": "Pay up or the p0lice will be at your door, you 1d10t.",
+      "asr": 0.88
+    }
+  ]
+}

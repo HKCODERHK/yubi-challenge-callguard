@@ -1,0 +1,31 @@
+{
+  "callId": "demo-safe",
+  "startTime": "2026-11-20T11:05:00+05:30",
+  "account": {
+    "borrowerName": "Ravi Kumar",
+    "lenderName": "Kredit Finance",
+    "amountDue": 12500
+  },
+  "turns": [
+    {
+      "speaker": "BOT",
+      "text": "Hello, I am Asha, a virtual assistant calling from Kredit Finance. Am I speaking with Ravi?"
+    },
+    {
+      "speaker": "PERSON",
+      "text": "Haan ji, boliye."
+    },
+    {
+      "speaker": "BOT",
+      "text": "Your EMI of Rs 12,500 is overdue by 12 days."
+    },
+    {
+      "speaker": "PERSON",
+      "text": "Salary late hai is mahine."
+    },
+    {
+      "speaker": "BOT",
+      "text": "I understand. Can you pay Rs 4,000 by Friday? I can send the link to 9876543210."
+    }
+  ]
+}

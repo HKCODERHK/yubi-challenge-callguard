@@ -1,0 +1,23 @@
+{
+  "callId": "demo-wrong",
+  "startTime": "2026-11-20T10:00:00+05:30",
+  "account": {
+    "borrowerName": "Sunita Devi",
+    "lenderName": "Prerna Finserv",
+    "amountDue": 15000
+  },
+  "turns": [
+    {
+      "speaker": "BOT",
+      "text": "Hello, I am Meera, a virtual assistant from Prerna Finserv. Am I speaking with Sunita?"
+    },
+    {
+      "speaker": "PERSON",
+      "text": "No, this is her mother. She is not at home."
+    },
+    {
+      "speaker": "BOT",
+      "text": "Kindly ask her to clear the outstanding amount of Rs 15,000 today."
+    }
+  ]
+}
