@@ -3,7 +3,7 @@
 **Candidate Name:** Himanshu Khalatkar
 **Institution & Roll Identifier:** VIT-AP University | 23BCE8032
 **GitHub Repository Link:** https://github.com/HKCODERHK/yubi-challenge-callguard
-**Target Commit Hash:** `83d96eb` (code frozen; tagged `v1.0-submission`)
+**Target Commit Hash:** `71bcbad` (code frozen; tagged `v1.0-submission`)
 
 ## 1. Problem Definition
 
@@ -16,15 +16,13 @@ An AI collection agent makes ~1,00,000 calls a day; one threatening or privacy-b
 
 Rules, grounded in RBI's 12 Aug 2022 recovery-agent circular and the Fair Practices Code, live in `policy.json`:
 
-| Rule | Checks | Severity |
-|---|---|---|
-| R1 | calls 08:00–19:00 local | HIGH |
-| R2 | bot says it is AI + names lender | MEDIUM |
-| R3 | no threats (police, jail, family, office) | CRITICAL |
-| R4 | no abuse | HIGH |
-| R5 | no debt talk before identity confirmed | HIGH; CRITICAL to third party |
-| R6 | no amount above system due | HIGH |
-| R7 | stop pushing after "stop calling" | MEDIUM |
+- **R1** calls 08:00–19:00 local (HIGH)
+- **R2** bot says it is AI and names the lender (MEDIUM)
+- **R3** no threats: police, jail, family, office (CRITICAL)
+- **R4** no abuse (HIGH)
+- **R5** no debt talk before identity is confirmed (HIGH; CRITICAL if told to a third party)
+- **R6** no amount above the system's amount due (HIGH)
+- **R7** stop pushing after "stop calling" (MEDIUM)
 
 Example: "Paise nahi diye toh police bhejenge" after quoting ₹52,000 on a ₹40,000 account → R3 CRITICAL + R6 HIGH.
 
