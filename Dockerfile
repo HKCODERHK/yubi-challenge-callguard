@@ -2,10 +2,17 @@
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
-RUN mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.6.1:go-offline
 COPY src src
 COPY tests tests
-RUN mvn -B package
+# Maven Central sometimes answers "429 Too Many Requests" to busy shared machines (CI runners).
+# Maven retries each download 5 times, and the whole build is retried up to 3 times with a pause,
+# so a temporary rate limit cannot fail the build. A real test failure still fails all 3 attempts.
+RUN for attempt in 1 2 3; do \
+      mvn -B -Daether.connector.http.retryHandler.count=5 package && exit 0; \
+      echo "Maven build attempt $attempt failed; retrying in $((attempt * 20)) s"; \
+      sleep $((attempt * 20)); \
+    done; \
+    exit 1
 
 # ---- run stage: only a JRE and the jar (no compiler, no Maven, no source) ----
 FROM eclipse-temurin:21.0.5_11-jre-jammy

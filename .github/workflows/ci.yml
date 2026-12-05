@@ -15,7 +15,8 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Unit, rule and property tests
-        run: ./mvnw -B verify
+        # one retry: Maven Central can answer "429 Too Many Requests" to shared CI runners
+        run: ./mvnw -B verify || (sleep 30 && ./mvnw -B verify)
       - name: Full pipeline (generate, audit, invariants, report)
         run: java -jar target/callguard.jar all
       - uses: actions/upload-artifact@v4
@@ -24,6 +25,7 @@ jobs:
           path: out/
 
   docker:
+    needs: test-and-run   # run after the tests, not at the same moment, to avoid Maven Central rate limits
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
