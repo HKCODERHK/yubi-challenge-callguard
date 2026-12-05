@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Unit, rule and property tests
+        run: ./mvnw -B verify
+      - name: Full pipeline (generate, audit, invariants, report)
+        run: java -jar target/callguard.jar all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: callguard-report
+          path: out/
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: make run (same command a reviewer uses)
+        run: make run
