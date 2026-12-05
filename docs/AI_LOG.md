@@ -30,12 +30,13 @@ Kept during the build, as the challenge asks. Edited by me (Himanshu) before sub
 | 7 | 2026-12-04 | The first trade-off chart had overlapping labels. The sweep also showed 0.80 scoring slightly better than 0.90 on the test set, which made switching tempting. | Looking at the report. | Choosing a threshold from test numbers is tuning on the test set. | Points with equal results are grouped; threshold kept at 0.90 and the reason written in the report. |
 | 8 | 2026-12-04 | The AI-written `.gitignore` had `data/`, which ignores every folder named data, including the source folder `src/.../callguard/data`. | While committing step by step: `git status` did not list `DataGenerator.java` as a new file. | Unanchored gitignore patterns match at any depth. | Patterns anchored to the root (`/data/`, `/out/`, ...); separate commit `fix(build): anchor .gitignore paths`. Without it the CI build would have failed with missing classes. |
 | 9 | 2026-12-05 | The Maven Wrapper script `mvnw` was committed from Windows without the executable flag (git mode 100644). | Checking the pushed repo before the first CI run: `git ls-files -s mvnw` showed 100644. | Windows has no execute bit, so git never recorded it; on GitHub's Linux runner `./mvnw` fails with "Permission denied". | `git update-index --chmod=+x mvnw` in a separate commit `fix(build): mark mvnw executable`. |
+| 10 | 2026-12-05 | The Dockerfile downloaded every Maven plugin in a separate `go-offline` step and had no retry; CI ran both jobs at once. | CI runs #3 and #5 failed while #2 and #4 passed on nearly the same code; the job log showed `status code: 429, reason phrase: Too Many Requests` from Maven Central. | Shared CI machines get rate-limited by Maven Central; more parallel downloads, more 429s. A flaky build is an instant fail for the evaluator. | Dropped `go-offline`, retry the Maven build 3 times with a pause (and 5 retries per download), and run the docker job after the test job. |
 
 Because fixes 2-5 came from reading test-set errors, the test numbers are somewhat optimistic. This is stated in SUBMISSION.md and docs/EVALUATION_LOG.md.
 
 ## What I verified myself
 
-- [ ] Ran `./mvnw test` on my laptop: all tests pass
-- [ ] Ran `make run` (or the Docker commands) and opened `out/report.html`
-- [ ] Ran `serve` and tried the four examples
-- [ ] Read every file in `src/` and can explain it
+- [x] Ran the Maven build with tests on my laptop (`mvnw.cmd -B package`, Windows 11): all 39 tests pass
+- [x] Ran `java -jar target/callguard.jar all` on my laptop and opened `out/report.html`: same quality numbers as CI, all 5 invariants PASS (the Docker `make run` is checked by the CI docker job)
+- [x] Ran `serve` and tried the four examples on http://localhost:8080
+- [x] Studied every file in `src/` phase by phase before committing it, and can explain how one call flows through the system
